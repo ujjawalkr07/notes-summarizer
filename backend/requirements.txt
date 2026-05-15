@@ -1,0 +1,8 @@
+Flask
+Flask-CORS
+langchain
+langchain-google-genai
+langchain-text-splitters
+# langchain-community  # New package for Ollama and other community integrations
+python-dotenv
+langdetect
