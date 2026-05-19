@@ -151,3 +151,56 @@ body {
 
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+.mode-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.toggle-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-glass);
+  color: white;
+  padding: 10px 25px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.toggle-btn.active {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-color: transparent;
+  box-shadow: 0 4px 15px rgba(192, 132, 252, 0.4);
+}
+
+/* Add a smooth transition to the main container so the color change isn't jarring */
+.app-container {
+  min-height: 100vh;
+  transition: background 0.6s ease;
+}
+
+/* Background when Abstractive (Default) is active */
+.app-container.abstractive-theme {
+  /* Using a dark modern slate/blue gradient as an example */
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+/* Background when Extractive is active */
+.app-container.extractive-theme {
+  /* Shifts to a distinct dark indigo/purple gradient to signify a mode change */
+  background: linear-gradient(135deg, #1e1b4b, #312e81);
+}
+
+/* Update the mode-toggle button styling to match the theme transitions */
+.extractive-theme .toggle-btn.active {
+  background: linear-gradient(90deg, #818cf8, #c084fc);
+  box-shadow: 0 4px 15px rgba(129, 140, 248, 0.4);
+}

@@ -5,6 +5,7 @@ import './App.css';
 const API_URL = 'http://localhost:5000/api'; 
 
 function App() {
+  const [activeMode, setActiveMode] = useState('abstractive');
   const [inputText, setInputText] = useState('');
   const [summary, setSummary] = useState('');
   const [correctedText, setCorrectedText] = useState('');
@@ -35,20 +36,46 @@ function App() {
     setLoadingSummary(true);
     setError(null);
     try {
-      const response = await axios.post(`${API_URL}/summarize`, { text: inputText });
+      const endpoint = activeMode === 'abstractive' ? '/summarize' : '/extractive';
+      const response = await axios.post(`${API_URL}${endpoint}`, { text: inputText });
       setSummary(response.data.summary);
       setShowSummary(true); 
     } catch (err) {
-      setError("Summary service unavailable.");
+      setError(`${activeMode === 'abstractive' ? 'Abstractive' : 'Extractive'} summary service unavailable.`);
     } finally {
       setLoadingSummary(false);
     }
   };
 
+  // NEW: Helper function to switch modes and clear all cells
+  const handleModeSwitch = (mode) => {
+    setActiveMode(mode);
+    setInputText('');        // Clears the input text area
+    setSummary('');          // Clears the generated summary
+    setCorrectedText('');    // Clears live suggestions
+    setShowSummary(false);   // Hides the summary drawer
+    setError(null);          // Clears any errors
+  };
+
   return (
-    <div className="app-container">
+    <div className={`app-container ${activeMode}-theme`}>
       <header className="app-header">
         <h1>Note Summarizer <span className="ai-badge">AI</span></h1>
+        
+        <div className="mode-toggle">
+          <button 
+            className={`toggle-btn ${activeMode === 'abstractive' ? 'active' : ''}`}
+            onClick={() => handleModeSwitch('abstractive')}
+          >
+            Abstractive
+          </button>
+          <button 
+            className={`toggle-btn ${activeMode === 'extractive' ? 'active' : ''}`}
+            onClick={() => handleModeSwitch('extractive')}
+          >
+            Extractive
+          </button>
+        </div>
       </header>
 
       <main className="main-workspace">
@@ -69,7 +96,7 @@ function App() {
               onClick={handleSummarize}
               disabled={loadingSummary || !inputText.trim()}
             >
-              {loadingSummary ? 'Thinking...' : 'Generate New Summary'}
+              {loadingSummary ? 'Thinking...' : `Generate ${activeMode === 'abstractive' ? 'Abstractive' : 'Extractive'} Summary`}
             </button>
             {summary && !loadingSummary && (
               <button className="view-button" onClick={() => setShowSummary(true)}>
@@ -96,7 +123,7 @@ function App() {
         </div>
         <div className="card full-summary-card">
           <div className="card-header">
-            <h3>AI Summary</h3>
+            <h3>{activeMode === 'abstractive' ? 'Abstractive' : 'Extractive'} AI Summary</h3>
           </div>
           <div className="display-area summary-full-text">{summary}</div>
         </div>

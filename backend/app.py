@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from waitress import serve  # Import WSGI server for stability
+from gradio_client import Client
 
 # LangChain and LLM imports
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -174,6 +175,26 @@ def correct_text():
         traceback.print_exc()
         print(f"Correction Error: {e}")
         return jsonify({"error": "Internal Correction Error. Check backend terminal."}), 500
+    
+@app.route('/api/extractive', methods=['POST'])
+def extractive_summary():
+    data = request.json
+    text = data.get('text', '')
+    if not text:
+        return jsonify({"error": "No text provided"}), 400
+    
+    try:
+        # Calls the external Gradio Live API
+        client = Client("https://2d6cf134e3816ebedb.gradio.live/")
+        result = client.predict(
+            text=text,
+            api_name="/predict"
+        )
+        return jsonify({"summary": result})
+    except Exception as e:
+        traceback.print_exc()
+        print(f"Extractive Summarization Error: {e}")
+        return jsonify({"error": "Internal Extractive Summarization Error. Check backend terminal."}), 500
 
 if __name__ == '__main__':
     print("Starting production-grade server with Waitress on http://0.0.0.0:5000...")
